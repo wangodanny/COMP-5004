@@ -1,0 +1,347 @@
+//
+// Created by Danny on 30/11/2026.
+//
+
+#include "../include/Species.h"
+#include "../include/PopulationModel.h"
+#include <iostream>
+#include <stdexcept>
+#include <cmath>
+#include <limits>
+#include <utility>
+
+// ========
+// Validation.
+// ========
+
+namespace {
+    // Validate identification and conservation information.
+    void validateDetails(
+        const std::string &sciName,
+        const std::string &comName,
+        const std::string &taxa,
+        const std::string &description,
+        const std::string &status,
+        int assessmentYear
+    ) {
+        if (sciName.find_first_not_of(" \t\r\n") == std::string::npos ||
+            comName.find_first_not_of(" \t\r\n") == std::string::npos ||
+            taxa.find_first_not_of(" \t\r\n") == std::string::npos ||
+            description.find_first_not_of(" \t\r\n") == std::string::npos ||
+            status.find_first_not_of(" \t\r\n") == std::string::npos) {
+            throw std::invalid_argument("Species information cannot be empty");
+        }
+
+        if (assessmentYear <= 0) {
+            throw std::invalid_argument("Assessment year must be positive.");
+        }
+    }
+
+    // Validate population parameters before storing them.
+    void validatePopulation(
+        double n0,
+        double r,
+        double K,
+        int recordedYear
+    ) {
+        if (!std::isfinite(n0) ||
+            !std::isfinite(r) ||
+            !std::isfinite(K) ||
+            !PopulationModel::validateParameters(n0, r, K, 0)) {
+            throw std::invalid_argument("Invalid population parameters.");
+        }
+
+        if (recordedYear <= 0) {
+            throw std::invalid_argument("Recorded year must be positive.");
+        }
+    }
+}
+
+
+// ========
+// Constructors.
+// ========
+
+// Creates a new Species using an automatic ID.
+Species::Species(
+    std::string sciName,
+    std::string comName,
+    std::string tax,
+    std::string desc,
+    std::string consStatus,
+    int assessYear,
+    double n0,
+    int recYear,
+    double r,
+    double K
+) : Species(
+    idCounter,
+    std::move(sciName),
+    std::move(comName),
+    std::move(tax),
+    std::move(desc),
+    std::move(consStatus),
+    assessYear,
+    n0,
+    recYear,
+    r,
+    K
+) {
+    // Newly created records are yet to be saved.
+    isModified = true;
+}
+
+// Restores a species using its original saved ID.
+Species::Species(
+    int savedId,
+    std::string sciName,
+    std::string comName,
+    std::string tax,
+    std::string desc,
+    std::string consStatus,
+    int assessYear,
+    double n0,
+    int recYear,
+    double r,
+    double K
+) : speciesId(savedId),
+    scientificName(std::move(sciName)),
+    commonName(std::move(comName)),
+    taxa(std::move(tax)),
+    description(std::move(desc)),
+    conservationStatus(std::move(consStatus)),
+    assessmentYear(assessYear),
+    initialPop_N0(n0),
+    recordedYear(recYear),
+    growthRate_r(r),
+    carryingCapacity_K(K),
+    isModified(false) {
+    // Prevent invalid IDs and overflow.
+    if (savedId <= 0 || savedId == std::numeric_limits<int>::max()) {
+        throw std::invalid_argument("Invalid Species ID.");
+    }
+
+    validateDetails(
+        scientificName,
+        commonName,
+        taxa,
+        description,
+        conservationStatus,
+        assessmentYear
+    );
+
+    validatePopulation(
+        initialPop_N0,
+        growthRate_r,
+        carryingCapacity_K,
+        recordedYear
+    );
+
+    // Ensure future IDs don't clash with restored IDs.
+    if (speciesId >= idCounter) {
+        idCounter = speciesId + 1;
+    }
+}
+
+// ========
+// Identification getters.
+// ========
+
+int Species::getSpeciesId() const {
+    return speciesId;
+}
+
+const std::string &Species::getScientificName() const {
+    return scientificName;
+}
+
+const std::string &Species::getCommonName() const {
+    return commonName;
+}
+
+const std::string &Species::getTaxa() const {
+    return taxa;
+}
+
+// ========
+// Conservation getters.
+// ========
+
+const std::string &Species::getDescription() const {
+    return description;
+}
+
+const std::string &Species::getConservationStatus() const {
+    return conservationStatus;
+}
+
+int Species::getAssessmentYear() const {
+    return assessmentYear;
+}
+
+// ========
+// Population Parameter getters.
+// ========
+
+double Species::getN0() const {
+    return initialPop_N0;
+}
+
+int Species::getRecordedYear() const {
+    return recordedYear;
+}
+
+double Species::getR() const {
+    return growthRate_r;
+}
+
+double Species::getK() const {
+    return carryingCapacity_K;
+}
+
+// ========
+// Incremental Saving helpers.
+// ========
+
+bool Species::getIsModified() const {
+    return isModified;
+}
+
+void Species::clearModifiedFlag() {
+    isModified = false;
+}
+
+
+// ========
+// Species Information Update.
+// ========
+
+void Species::updateDetails(
+    std::string newSciName,
+    std::string newComName,
+    std::string newTaxa,
+    std::string newDescription,
+    std::string newStatus,
+    int newAssessmentYear
+) {
+    // validate all new information before changing the record.
+    validateDetails(
+        newSciName,
+        newComName,
+        newTaxa,
+        newDescription,
+        newStatus,
+        newAssessmentYear
+    );
+
+    // Avoids marking unchanged records as modified
+    if (scientificName == newSciName &&
+        commonName == newComName &&
+        taxa == newTaxa &&
+        description == newDescription &&
+        conservationStatus == newStatus &&
+        assessmentYear == newAssessmentYear) {
+        return;
+    }
+
+    scientificName = std::move(newSciName);
+    commonName = std::move(newComName);
+    taxa = std::move(newTaxa);
+    description = std::move(newDescription);
+    conservationStatus = std::move(newStatus);
+    assessmentYear = newAssessmentYear;
+
+    isModified = true;
+}
+
+void Species::updateParameters(
+    const double newR,
+    const double newK,
+    const double newN0,
+    const int newRecordedYear) {
+    validatePopulation(
+        newN0,
+        newR,
+        newK,
+        newRecordedYear
+    );
+
+    // No changes needed if all values are identical.
+    if (growthRate_r == newR &&
+        carryingCapacity_K == newK &&
+        initialPop_N0 == newN0 &&
+        recordedYear == newRecordedYear) {
+        return;
+    }
+
+    growthRate_r = newR;
+    carryingCapacity_K = newK;
+    initialPop_N0 = newN0;
+    recordedYear = newRecordedYear;
+
+    isModified = true;
+}
+
+// ========
+// Display functions.
+// ========
+
+void Species::displaySpecies() const {
+    std::cout << "\n----- Species Profile: ID "
+            << speciesId << " -----\n";
+
+    std::cout << "Scientific Name: " << scientificName << "\n";
+    std::cout << "Common Name: " << commonName << "\n";
+    std::cout << "Taxa: " << taxa << "\n";
+
+    std::cout << "Description: " << description << "\n";
+    std::cout << "Conservation Status: "
+            << conservationStatus << "\n";
+    std::cout << "Assessment Year: " << assessmentYear << "\n";
+
+    std::cout << "Initial Population (N0): "
+            << initialPop_N0 << "\n";
+    std::cout << "Recorded Year: " << recordedYear << "\n";
+    std::cout << "Growth Rate (r): " << growthRate_r << "\n";
+    std::cout << "Carrying Capacity (K): "
+            << carryingCapacity_K << "\n";
+
+    std::cout << "--------------------------------------\n";
+}
+
+void Species::displayParameters() const {
+    std::cout << "\n----- Population Parameters -----\n";
+
+    std::cout << "Species ID: " << speciesId << "\n";
+    std::cout << "Scientific Name: " << scientificName << "\n";
+    std::cout << "Initial Population (N0): "
+            << initialPop_N0 << "\n";
+    std::cout << "Recorded Year: " << recordedYear << "\n";
+    std::cout << "Growth Rate (r): " << growthRate_r << "\n";
+    std::cout << "Carrying Capacity (K): "
+            << carryingCapacity_K << "\n";
+
+    std::cout << "---------------------------------\n";
+}
+
+void Species::displayConservationStatus() const {
+    std::cout << "\n----- Conservation Information -----\n";
+
+    std::cout << "Species ID: " << speciesId << "\n";
+    std::cout << "Scientific Name: " << scientificName << "\n";
+    std::cout << "Status: " << conservationStatus << "\n";
+    std::cout << "Assessment Year: " << assessmentYear << "\n";
+
+    std::cout << "------------------------------------\n";
+}
+
+void Species::displayTaxonomy() const {
+    std::cout << "\n----- Species Identification -----\n";
+
+    std::cout << "Species ID: " << speciesId << "\n";
+    std::cout << "Scientific Name: " << scientificName << "\n";
+    std::cout << "Common Name: " << commonName << "\n";
+    std::cout << "Taxa: " << taxa << "\n";
+
+    std::cout << "----------------------------------\n";
+}

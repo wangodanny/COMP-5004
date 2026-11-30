@@ -1,0 +1,50 @@
+//
+// Created by Danny on 30/11/2026.
+//
+
+#ifndef CODE_FILESERVICE_H
+#define CODE_FILESERVICE_H
+
+#include <string>
+#include "RecordStore.h"
+
+class FileService {
+private:
+    RecordStore *store; // Pointer to active RAM database
+
+public:
+    /**
+     * @brief Construct a FileService linked to a specific RecordStore.
+     */
+    explicit FileService(RecordStore *store);
+
+    ~FileService() = default;
+
+    /**
+     * @brief Automatically loads data from disk when the program starts.
+     * @param filename Target database file (e.g. "species_db.txt")
+     * @return true if file loaded successfully
+     */
+    bool autoLoad(const std::string &filename) const;
+
+    /**
+     * @brief Automatically saves when the program exists.
+     * @param filename Target database file
+     * @return true if save successful
+     */
+    bool autoSave(const std::string &filename) const;
+
+    /**
+     * @brief Loads a user-specific file mid-execution, overwriting existing records.
+     */
+    bool manualLoad(const std::string &filename) const;
+
+    /**
+     * @brief Only saves records where isModified == true.
+     * Uses file offsets to avoid rewriting the entire document.
+     */
+    bool incrementalSave(const std::string &filename) const;
+};
+
+
+#endif //CODE_FILESERVICE_H

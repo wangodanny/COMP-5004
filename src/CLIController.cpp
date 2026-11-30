@@ -1,0 +1,250 @@
+//
+// Created by Danny on 29/11/2026.
+//
+
+#include "../include/CLIController.h"
+#include <iostream>
+#include <sstream>
+#include <limits>
+
+CLIController::CLIController(RecordStore *recordStore, FileService *fileSvc) : store(recordStore), fileService(fileSvc),
+                                                                               isRunning(true) {
+}
+
+void CLIController::displayMainMenu() {
+    std::cout << "\n ====== Species Database Menu ======\n";
+    std::cout << "Commands:\n";
+    std::cout << "   add <scientific_name>       - Add a new species record\n";
+    std::cout << "   delete <id>                 - Delete a species record\n";
+    std::cout << "   update-params <scientific_name> - Update a biological parameters for a species\n";
+    std::cout << "   predict <scientific_name>   - Predict future population\n";
+    std::cout << "   search <scientific_name>    - Find a specific record\n";
+    std::cout << "   display all                 - Show all stored records\n";
+    std::cout << "   save <filename>             - Trigger incremental save\n";
+    std::cout << "   load <filename>             - Load records from file\n";
+    std::cout << "   quit                        - Exit and auto-save\n";
+    std::cout << "=================================\n";
+}
+
+void CLIController::run() {
+    std::string inputLine;
+    displayMainMenu();
+
+    while (isRunning) {
+        std::cout << "\n> ";
+        std::getline(std::cin, inputLine);
+
+        if (inputLine.empty()) continue;
+        processCommand(inputLine);
+    }
+}
+
+void CLIController::processCommand(const std::string &inputLine) {
+    std::stringstream ss(inputLine);
+    std::string command;
+    ss >> command;
+
+    // Extract rest of the line after command as args
+    std::string args;
+    std::getline(ss, args);
+    // Trim leading whitespace
+
+    if (const size_t first = args.find_first_not_of(' '); first != std::string::npos) {
+        args = args.substr(first);
+    } else args = "";
+
+    if (command == "quit") {
+        isRunning = false;
+    } else if (command == "add") {
+        handleAddCommand(args);
+    } else if (command == "delete") {
+        handleDeleteCommand(args);
+    } else if (command == "update-params") {
+        handleSetParamsCommand(args);
+    } else if (command == "predict") {
+        handlePredictCommand(args);
+    } else if (command == "search") {
+        handleSearchCommand(args);
+    } else if (command == "display") {
+        handleDisplayCommand(args);
+    } else if (command == "save" || command == "load") {
+        handleFileCommand(command, args);
+    } else {
+        std::cout << "Unknown command: " << command << ". Type 'quit' to exit.\n";
+    }
+}
+
+// ========
+// Handlers
+// ========
+
+void CLIController::handleAddCommand(const std::string &args) const {
+    if (args.empty()) {
+        std::cout << "Error: You must provide a scientific name. (e.g. 'add Nactus_serpensiula)\n> ";
+        return;
+    }
+
+    std::cout << "Enter a common name: ";
+    std::string common;
+    std::getline(std::cin, common);
+
+    try {
+        auto *newSpecies = new Species(args, common, "Unknown", "None", "LC", 2026, 100, 2026, 0.0, 500);
+        store->addRecord(newSpecies);
+        std::cout << "Successfully added with auto-generated ID: " << newSpecies->getSpeciesId() << "\n";
+    } catch (const std::invalid_argument &e) {
+        std::cout << "Error: " << e.what() << "\n";
+    }
+}
+
+void CLIController::handleDisplayCommand(const std::string &args) const {
+    if (args == "all") {
+        auto records = store->getRecords();
+        if (records.empty()) {
+            std::cout << "The database is empty.\n";
+            return;
+        }
+
+        for (auto &pair: records) {
+            if (pair.second != nullptr) {
+                pair.second->displaySpecies();
+            }
+        }
+    }
+}
+
+void CLIController::handlePredictCommand(const std::string &args) const {
+    if (args.empty()) {
+        std::cout << "Error: You must provide a scientific name. (e.g. 'add Nactus_serpensiula)\n";
+        return;
+    }
+
+    auto target = store->searchByScientificName(args);
+    if (target == nullptr) {
+        std::cout << "Error: The species '" << args << "' was not found.\n";
+        return;
+    }
+
+    int years = getValidatedInt("Enter the number of years into the future to predict: ");
+
+    Species *s = target;
+    try {
+        double prediction = model.predict(s->getN0(), s->getR(), s->getK(), years);
+        std::cout << "\n--- Population Prediction (" << model.getModelName() << ") ---\n";
+        std::cout << "Species: " << s->getScientificName() << "\n";
+        std::cout << "Initial (N0): " << s->getN0() << " | r: " << s->getR() << " | K: " << s->getK() << "\n";
+        std::cout << "Elapsed Years: " << years << "\n";
+        std::cout << "Projected Population: " << prediction << "\n";
+        std::cout << "--------------------------------------------------------\n";
+    } catch (const std::invalid_argument &e) {
+        std::cout << "Math Error: " << e.what() << "\n";
+    }
+}
+
+void CLIController::handleSetParamsCommand(const std::string &args) const {
+    if (args.empty()) {
+        std::cout << "Error: You must provide a scientific name. (e.g. 'add Nactus_serpensiula)\n";
+        return;
+    }
+
+    auto target = store->searchByScientificName(args);
+    if (target == nullptr) {
+        std::cout << "Error: The species '" << args << "' was not found.\n";
+        return;
+    }
+
+    try {
+        const double n0 = getValidatedDouble("Enter new Initial Population (N0): ");
+        const double r = getValidatedDouble("Enter new Growth Rate (r): ");
+        const double K = getValidatedDouble("Enter new Carrying Capacity (K): ");
+        const int newRecordedYear = getValidatedInt("Enter new recorded year: ");
+
+        target->updateParameters(r, K, n0, newRecordedYear);
+
+        std::cout << "Parameters updated.\n";
+    } catch (const std::invalid_argument &e) {
+        std::cout << "Error: " << e.what() << "\n";
+    }
+
+    displayMainMenu();
+}
+
+void CLIController::handleDeleteCommand(const std::string &args) const {
+    int targetID;
+    try {
+        targetID = std::stoi(args);
+    } catch (...) {
+        std::cout << "Error: Deletion requires a valid ID.\n";
+        return;
+    }
+
+    if (store->deleteRecord(targetID)) {
+        std::cout << "Species ID " << targetID << " safely deleted from memory.\n";
+    } else {
+        std::cout << "Error: Species ID " << targetID << " not found.\n";
+    }
+
+    displayMainMenu();
+}
+
+void CLIController::handleSearchCommand(const std::string &args) const {
+    auto target = store->searchByScientificName(args);
+    if (target != nullptr) {
+        target->displaySpecies();
+    } else {
+        std::cout << "Species not found.\n";
+    }
+    displayMainMenu();
+}
+
+void CLIController::handleFileCommand(const std::string &command, const std::string &args) const {
+    if (args.empty()) {
+        std::cout << "Error: Must provide a valid filename.\n";
+        return;
+    }
+
+    if (command == "save") {
+        fileService->incrementalSave(args);
+    } else if (command == "load") {
+        std::cout << "Warning: Loading mid-execution will append to current records. Proceed? (y/n): ";
+        std::string confirm;
+        std::getline(std::cin, confirm);
+        if (confirm == "y" || confirm == "Y") {
+            fileService->manualLoad(args);
+        } else {
+            std::cout << "Load cancelled.\n";
+        }
+    }
+}
+
+// ========
+// Input Validation
+// ========
+
+int CLIController::getValidatedInt(const std::string &prompt) {
+    int value;
+    while (true) {
+        std::cout << prompt;
+        if (std::cin >> value) {
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            return value;
+        }
+        std::cout << "Invalid input. Please enter an integer.\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
+
+double CLIController::getValidatedDouble(const std::string &prompt) {
+    double value;
+    while (true) {
+        std::cout << prompt;
+        if (std::cin >> value) {
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            return value;
+        }
+        std::cout << "Invalid input. Please enter a number.\n";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+}
