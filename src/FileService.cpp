@@ -99,9 +99,9 @@ bool FileService::incrementalSave(const std::string &filename) const {
                         << "description_placeholder,"
                         << "NE," // placeholder for status.
                         << 2026 << ","
-                        << i->getN0() << ","
-                        << i->getR() << ","
-                        << i->getK() << "\n";
+                        << i->getInitialPop() << ","
+                        << i->getInitialGrowthRate() << ","
+                        << i->getCarryCapacity() << "\n";
 
                 i->clearModifiedFlag();
                 modifiedCount++;

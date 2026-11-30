@@ -45,7 +45,7 @@ public:
      * @return Predicted population size N(t)
      * @throws std::invalid_argument if parameters fail validation
      */
-    double predict(double N0, double r, double K, int elapsedYears) const {
+    static double predict(double N0, double r, double K, int elapsedYears) {
         if (!validateParameters(N0, r, K, elapsedYears)) {
             throw std::invalid_argument("Invalid population parameters.");
         }
@@ -72,7 +72,7 @@ public:
         return (std::log(N2 / N1) / static_cast<double>(y2 - y1));
     }
 
-    std::string getModelName() const {
+    static std::string getModelName() {
         return "Logistic Growth Model";
     }
 };

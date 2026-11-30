@@ -85,13 +85,13 @@ public:
     int getAssessmentYear() const;
 
     // Population parameter getters.
-    double getN0() const;
+    double getInitialPop() const;
 
     int getRecordedYear() const;
 
-    double getR() const;
+    double getInitialGrowthRate() const;
 
-    double getK() const;
+    double getCarryCapacity() const;
 
     //Incremental Persistence Helpers.
     bool getIsModified() const;
@@ -110,9 +110,9 @@ public:
 
     // Update population parameters.
     void updateParameters(
-        double newR,
-        double newK,
-        double newN0,
+        double newGrowthRate_r,
+        double newCarryCapcity_k,
+        double newPopulation_N0,
         int newRecordedYear
     );
 

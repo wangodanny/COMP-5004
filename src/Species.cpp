@@ -183,7 +183,7 @@ int Species::getAssessmentYear() const {
 // Population Parameter getters.
 // ========
 
-double Species::getN0() const {
+double Species::getInitialPop() const {
     return initialPop_N0;
 }
 
@@ -191,11 +191,11 @@ int Species::getRecordedYear() const {
     return recordedYear;
 }
 
-double Species::getR() const {
+double Species::getInitialGrowthRate() const {
     return growthRate_r;
 }
 
-double Species::getK() const {
+double Species::getCarryCapacity() const {
     return carryingCapacity_K;
 }
 
@@ -255,28 +255,28 @@ void Species::updateDetails(
 }
 
 void Species::updateParameters(
-    const double newR,
-    const double newK,
-    const double newN0,
+    const double newGrowthRate_r,
+    const double newCarryCapcity_k,
+    const double newPopulation_N0,
     const int newRecordedYear) {
     validatePopulation(
-        newN0,
-        newR,
-        newK,
+        newPopulation_N0,
+        newGrowthRate_r,
+        newCarryCapcity_k,
         newRecordedYear
     );
 
     // No changes needed if all values are identical.
-    if (growthRate_r == newR &&
-        carryingCapacity_K == newK &&
-        initialPop_N0 == newN0 &&
+    if (growthRate_r == newGrowthRate_r &&
+        carryingCapacity_K == newCarryCapcity_k &&
+        initialPop_N0 == newPopulation_N0 &&
         recordedYear == newRecordedYear) {
         return;
     }
 
-    growthRate_r = newR;
-    carryingCapacity_K = newK;
-    initialPop_N0 = newN0;
+    growthRate_r = newGrowthRate_r;
+    carryingCapacity_K = newCarryCapcity_k;
+    initialPop_N0 = newPopulation_N0;
     recordedYear = newRecordedYear;
 
     isModified = true;

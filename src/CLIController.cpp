@@ -129,10 +129,10 @@ void CLIController::handlePredictCommand(const std::string &args) const {
 
     Species *s = target;
     try {
-        double prediction = model.predict(s->getN0(), s->getR(), s->getK(), years);
+        double prediction = model.predict(s->getInitialPop(), s->getInitialGrowthRate(), s->getCarryCapacity(), years);
         std::cout << "\n--- Population Prediction (" << model.getModelName() << ") ---\n";
         std::cout << "Species: " << s->getScientificName() << "\n";
-        std::cout << "Initial (N0): " << s->getN0() << " | r: " << s->getR() << " | K: " << s->getK() << "\n";
+        std::cout << "Initial (N0): " << s->getInitialPop() << " | r: " << s->getInitialGrowthRate() << " | K: " << s->getCarryCapacity() << "\n";
         std::cout << "Elapsed Years: " << years << "\n";
         std::cout << "Projected Population: " << prediction << "\n";
         std::cout << "--------------------------------------------------------\n";
@@ -154,12 +154,12 @@ void CLIController::handleSetParamsCommand(const std::string &args) const {
     }
 
     try {
-        const double n0 = getValidatedDouble("Enter new Initial Population (N0): ");
-        const double r = getValidatedDouble("Enter new Growth Rate (r): ");
-        const double K = getValidatedDouble("Enter new Carrying Capacity (K): ");
+        const double initialPop = getValidatedDouble("Enter new Initial Population (N0): ");
+        const double initialGrowthRate = getValidatedDouble("Enter new Growth Rate (r): ");
+        const double carryCapacity = getValidatedDouble("Enter new Carrying Capacity (K): ");
         const int newRecordedYear = getValidatedInt("Enter new recorded year: ");
 
-        target->updateParameters(r, K, n0, newRecordedYear);
+        target->updateParameters(initialGrowthRate, carryCapacity, initialPop, newRecordedYear);
 
         std::cout << "Parameters updated.\n";
     } catch (const std::invalid_argument &e) {
