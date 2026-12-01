@@ -1,2 +1,2 @@
-Chelonioidea,Seaadd turtle,Testudines,In general, sea turtles have a more fusiform body plan than their terrestrial or freshwater counterparts.,EN,2026,100000,2026,500,50
+Chelonioidea,Sea turtle,Testudines,In general, sea turtles have a more fusiform body plan than their terrestrial or freshwater counterparts.,EN,2026,100000,2026,500,50
 Chelonia mydas,sea turtle,Unknown,None,LC,2026,100,2026,0,500

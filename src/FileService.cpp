@@ -62,6 +62,11 @@ bool FileService::manualLoad(const std::string &filename) const {
                 tokens.push_back(token);
             }
 
+            // Ignore trailing commas at the end of a CSV row
+            while (!tokens.empty() && tokens.back().empty()) {
+                tokens.pop_back();
+            }
+
             // Skip header line if present
             if (lineNum == 1 && !tokens.empty() && tokens[0] == "ScientificName") {
                 continue;
