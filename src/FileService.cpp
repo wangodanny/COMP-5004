@@ -7,6 +7,7 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
+#include <filesystem>
 
 FileService::FileService(RecordStore *recordStore) : store(recordStore) {
 }
@@ -80,7 +81,7 @@ bool FileService::incrementalSave(const std::string &filename) const {
         if (!file.is_open()) return false;
 
         // Create a CSV header.
-        file << "ScientificName,CommonName,Taxa,Description,Status,AssessYear,N0,RecYear,r,K\n";
+        file << "ScientificName,CommonName,Taxa,Description,ConStatus,AssessYear,N0,RecYear,r,K\n";
     }
 
     const auto records = store->getRecords();
@@ -101,6 +102,7 @@ bool FileService::incrementalSave(const std::string &filename) const {
                         << i->getConservationStatus() << ","
                         << i->getAssessmentYear() << ","
                         << i->getInitialPop() << ","
+                        << i->getRecordedYear() << ","
                         << i->getInitialGrowthRate() << ","
                         << i->getCarryCapacity() << "\n";
 
