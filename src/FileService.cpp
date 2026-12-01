@@ -8,6 +8,7 @@
 #include <fstream>
 #include <sstream>
 #include <filesystem>
+#include <vector>
 
 FileService::FileService(RecordStore *recordStore) : store(recordStore) {
 }
@@ -46,10 +47,10 @@ bool FileService::manualLoad(const std::string &filename) const {
     int loadedCount = 0;
     int lineNum = 1;
 
+    std::stringstream fileStream(content);
     std::string line;
-    std::getline(inFile, line);
 
-    while (std::getline(inFile, line)) {
+    while (std::getline(fileStream, line)) {
         lineNum++;
         if (line.empty()) continue;
 
@@ -100,7 +101,6 @@ bool FileService::manualLoad(const std::string &filename) const {
             std::cout << "Error on line " << lineNum << ": " << e.what() << "\n";
         }
     }
-    inFile.close();
     std::cout << "Load Complete: " << loadedCount << " records loaded from '" << path << "'.\n";
     return true;
 }
