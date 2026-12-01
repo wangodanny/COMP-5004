@@ -106,6 +106,8 @@ bool FileService::manualLoad(const std::string &filename) const {
             std::cout << "Error on line " << lineNum << ": " << e.what() << "\n";
         }
     }
+    activeFilePath = path;
+    inFile.close();
     std::cout << "Load Complete: " << loadedCount << " records loaded from '" << path << "'.\n";
     return true;
 }
@@ -146,12 +148,14 @@ bool FileService::incrementalSave(const std::string &filename) const {
     const auto &records = store->getRecords();
     int modifiedCount = 0;
 
+    //Check if we are writing to a different file than the one we imported.
+    bool writeAll = isEmpty || (path != activeFilePath);
+
     for (auto &pair: records) {
         if (pair.second != nullptr) {
             auto i = pair.second;
             // Only triggers a write if the node was changed.
-            if (i->getIsModified()) {
-                file.seekp(0, std::ios::end);
+            if (writeAll || i->getIsModified()) {
                 file << i->getScientificName() << ","
                         << i->getCommonName() << ","
                         << i->getTaxa() << ","

@@ -11,6 +11,7 @@
 class FileService {
 private:
     RecordStore *store; // Pointer to active RAM database
+    mutable std::string activeFilePath;
 
 public:
     /**

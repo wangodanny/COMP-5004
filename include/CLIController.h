@@ -51,9 +51,6 @@ private:
 
     void handleFileCommand(const std::string &command, const std::string &args) const;
 
-    // Safe & Clarifying Input Helpers
-    Species *resolveSpecies(const std::string &identifier) const;
-
     static int getValidatedInt(const std::string &prompt);
 
     static double getValidatedDouble(const std::string &prompt);
