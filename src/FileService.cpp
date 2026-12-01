@@ -21,9 +21,9 @@ bool FileService::autoSave(const std::string &filename) const {
 }
 
 bool FileService::manualLoad(const std::string &filename) const {
-    std::ifstream inFile(filename);
+    std::ifstream inFile("../data/" + filename);
     if (!inFile.is_open()) {
-        std::cout << "Unable to open file '" << filename << "' (File may not exist yet).\n";
+        std::cout << "Unable to open file '" << filename << "' (File may not exist yet). (Working dir: " << std::filesystem::current_path().string() << "').\n";
         return false;
     }
 
@@ -86,19 +86,20 @@ bool FileService::incrementalSave(const std::string &filename) const {
     const auto records = store->getRecords();
     int modifiedCount = 0;
 
-    while (!records.empty()) {
-        // Set to the value in the hashmap
+    // Set to the value in the hashmap
 
-        for (auto i = records.begin()->second; i != records.end()->second; ++i) {
+    for (auto &pair: records) {
+        if (pair.second != nullptr) {
+            auto i = pair.second;
             // Only triggers a write if the node was changed.
             if (i->getIsModified()) {
                 file.seekp(0, std::ios::end);
                 file << i->getScientificName() << ","
                         << i->getCommonName() << ","
                         << i->getTaxa() << ","
-                        << "description_placeholder,"
-                        << "NE," // placeholder for status.
-                        << 2026 << ","
+                        << i->getDescription() << ","
+                        << i->getConservationStatus() << ","
+                        << i->getAssessmentYear() << ","
                         << i->getInitialPop() << ","
                         << i->getInitialGrowthRate() << ","
                         << i->getCarryCapacity() << "\n";
@@ -108,6 +109,7 @@ bool FileService::incrementalSave(const std::string &filename) const {
             }
         }
     }
+
     file.close();
     std::cout << "Save Complete: " << modifiedCount << " records updated in file.\n";
     return true;
