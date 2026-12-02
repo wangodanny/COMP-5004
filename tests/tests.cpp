@@ -347,6 +347,7 @@ int main() {
     testPopulationModel_growthRateZero_noPopulationChange();
     testPopulationModel_invalidData_throwError();
     testRecordStore_isEmpty();
+    testRecordStore_nullValue_notAdded();
     testRecordStore_addRecords();
     testRecordStore_searchByID();
     testRecordStore_searchByScientificName();
