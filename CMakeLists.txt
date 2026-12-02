@@ -3,15 +3,18 @@ project(Code)
 
 set(CMAKE_CXX_STANDARD 20)
 
-add_executable(Code src/main.cpp
+include_directories(include)
+
+set(CORE_SOURCES
         src/CLIController.cpp
-        include/CLIController.h
         src/RecordStore.cpp
-        include/RecordStore.h
         src/FileService.cpp
-        include/FileService.h
         src/Species.cpp
-        include/Species.h
-        include/Species.h
         src/PopulationModel.cpp
-        include/PopulationModel.h)
+)
+
+# Main CLI application
+add_executable(Code src/main.cpp ${CORE_SOURCES})
+
+# Separate test target
+add_executable(AllTests tests/tests.cpp ${CORE_SOURCES})

@@ -13,7 +13,7 @@
 FileService::FileService(RecordStore *recordStore) : store(recordStore) {
 }
 
-// Auto routines just warp manual ones for easy calling from main.
+// Auto routines just wrap manual ones for easy calling from main.
 bool FileService::autoLoad(const std::string &filename) const {
     return manualLoad(filename);
 }
@@ -26,7 +26,7 @@ bool FileService::manualLoad(const std::string &filename) const {
     const std::string path = "../data/" + filename;
     std::ifstream inFile(path, std::ios::binary);
     if (!inFile.is_open()) {
-        std::cout << "Unable to open file '" << filename << "' (File may not exist yet). (Working dir: " << std::filesystem::current_path().string() << "').\n";
+        std::cout << "Unable to open file '" << filename << "' (File may not exist yet).'.\n";
         return false;
     }
 
