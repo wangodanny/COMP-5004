@@ -214,10 +214,10 @@ void CLIController::handleDeleteAllCommand() const {
 }
 
 void CLIController::handleSearchCommand(const std::string &args) const {
-    auto targetScientfic = store->searchByScientificName(args);
+    auto targetScientific = store->searchByScientificName(args);
     auto targetCommon = store->searchByCommonName(args);
-    if (targetScientfic != nullptr) {
-        targetScientfic->displaySpecies();
+    if (targetScientific != nullptr) {
+        targetScientific->displaySpecies();
     } else if (targetCommon != nullptr) {
         targetCommon->displaySpecies();
     } else {
