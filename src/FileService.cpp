@@ -9,6 +9,9 @@
 #include <sstream>
 #include <filesystem>
 #include <vector>
+#include <string>
+
+using namespace std;
 
 FileService::FileService(RecordStore *recordStore) : store(recordStore) {
 }
@@ -80,7 +83,8 @@ bool FileService::manualLoad(const std::string &filename) const {
             // Get strings separated by commas.
             const size_t n = tokens.size();
             const std::string &sciName = tokens[0];
-            const std::string &comName = tokens[1];
+            std::string &comName = tokens[1];
+            std::transform(comName.begin(), comName.end(), comName.begin(), ::tolower);
             const std::string &taxa = tokens[2];
 
             // Rejoin any commas that appeared inside the description field

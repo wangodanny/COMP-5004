@@ -14,15 +14,17 @@ CLIController::CLIController(RecordStore *recordStore, FileService *fileSvc) : s
 void CLIController::displayMainMenu() {
     std::cout << "\n ====== Species Database Menu ======\n";
     std::cout << "Commands:\n";
-    std::cout << "   add <scientific_name>       - Add a new species record\n";
-    std::cout << "   delete <id>                 - Delete a species record\n";
-    std::cout << "   update-params <scientific_name> - Update a biological parameters for a species\n";
-    std::cout << "   predict <scientific_name>   - Predict future population\n";
-    std::cout << "   search <scientific_name>    - Find a specific record\n";
-    std::cout << "   display all                 - Show all stored records\n";
-    std::cout << "   save <filename>             - Trigger incremental save\n";
-    std::cout << "   load <filename>             - Load records from file\n";
-    std::cout << "   quit                        - Exit and auto-save\n";
+    std::cout << "   add <scientific_name>              - Add a new species record\n";
+    std::cout << "   delete <id>                        - Delete a species record\n";
+    std::cout << "   delete-all                         - Delete all records\n";
+    std::cout << "   update-params <scientific_name>    - Update a biological parameters for a species\n";
+    std::cout << "   predict <scientific_name>          - Predict future population\n";
+    std::cout << "   search <scientific_name>           - Find a specific record\n";
+    std::cout << "   display all                        - Show all stored records\n";
+    std::cout << "   save <filename>                    - Trigger incremental save\n";
+    std::cout << "   load <filename>                    - Load records from file\n";
+    std::cout << "   help                               - Get help on how to use the program\n";
+    std::cout << "   quit                               - Exit and auto-save\n";
     std::cout << "=================================\n";
 }
 
@@ -59,6 +61,8 @@ void CLIController::processCommand(const std::string &inputLine) {
         handleAddCommand(args);
     } else if (command == "delete") {
         handleDeleteCommand(args);
+    }else if (command == "delete-all") {
+        handleDeleteAllCommand();
     } else if (command == "update-params") {
         handleSetParamsCommand(args);
     } else if (command == "predict") {
@@ -69,14 +73,28 @@ void CLIController::processCommand(const std::string &inputLine) {
         handleDisplayCommand(args);
     } else if (command == "save" || command == "load") {
         handleFileCommand(command, args);
+    }else if (command == "help") {
+        displayHelp();
     } else {
         std::cout << "Unknown command: " << command << ". Type 'quit' to exit.\n";
     }
 }
 
-// ========
-// Handlers
-// ========
+void CLIController::displayHelp() const {
+    std::cout << "\n";
+    std::cout << "There are multiple commands you can run such as:\n";
+    std::cout << "   add <scientific_name>       - Add a new species record\n";
+    std::cout << "   delete <id>                 - Delete a species record\n";
+    std::cout << "   delete-all                  - Delete all records\n";
+    std::cout << "   update-params <scientific_name> - Update a biological parameters for a species\n";
+    std::cout << "   predict <scientific_name>   - Predict future population\n";
+    std::cout << "   search <scientific_name>    - Find a specific record\n";
+    std::cout << "   display all                 - Show all stored records\n";
+    std::cout << "   save <filename>             - Trigger incremental save\n";
+    std::cout << "   load <filename>             - Load records from file\n";
+    std::cout << "   quit                        - Exit and auto-save\n";
+}
+
 
 void CLIController::handleAddCommand(const std::string &args) const {
     if (args.empty()) {
@@ -115,7 +133,7 @@ void CLIController::handleDisplayCommand(const std::string &args) const {
 
 void CLIController::handlePredictCommand(const std::string &args) const {
     if (args.empty()) {
-        std::cout << "Error: You must provide a scientific name. (e.g. 'add Nactus_serpensiula)\n";
+        std::cout << "Error: You must provide a scientific name or common name. (e.g. 'add Nactus_serpensiula)\n";
         return;
     }
 
@@ -187,14 +205,27 @@ void CLIController::handleDeleteCommand(const std::string &args) const {
     displayMainMenu();
 }
 
-void CLIController::handleSearchCommand(const std::string &args) const {
-    auto target = store->searchByScientificName(args);
-    if (target != nullptr) {
-        target->displaySpecies();
+void CLIController::handleDeleteAllCommand() const {
+    if (store->deleteAllRecords()) {
+        std::cout << "All records deleted.\n";
     } else {
-        std::cout << "Species not found.\n";
+        std::cout << "Error, please try again\n";
     }
-    displayMainMenu();
+}
+
+void CLIController::handleSearchCommand(const std::string &args) const {
+    auto targetScientfic = store->searchByScientificName(args);
+    auto targetCommon = store->searchByCommonName(args);
+    if (targetScientfic != nullptr) {
+        targetScientfic->displaySpecies();
+    } else if (targetCommon != nullptr) {
+        targetCommon->displaySpecies();
+    } else {
+        std::cout << "Error: The species '" << args << "' was not found.\n";
+    }
+
+
+
 }
 
 void CLIController::handleFileCommand(const std::string &command, const std::string &args) const {

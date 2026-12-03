@@ -38,6 +38,12 @@ public:
     bool deleteRecord(int targetID);
 
     /**
+    * @brief Delete all records from the record store.
+    * @return Boolean true if all the records were successfully deleted.
+    */
+    bool deleteAllRecords();
+
+    /**
      * @brief Search for and return a Species record using its ID.
      * @param targetID ID of the record.
      * @return Species record matching the requested ID.

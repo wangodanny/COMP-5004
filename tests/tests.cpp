@@ -239,6 +239,19 @@ static void testRecordStore_deteleRecord() {
     assert(store.getRecordsSize() == 0);
     assert(store.searchByID(id1) == nullptr);
     assert(store.deleteRecord(id1) == false);
+}
+
+static void testRecordStore_deleteAllRecords() {
+    RecordStore store;
+
+    auto *s1 = new Species("Panthera_leo", "Lion", "Mammalia", "Savanna apex predator", "VU",
+                          2026, 200.0, 2026, 0.05, 1000.0);
+    auto *s2 = new Species("Panthera_tigris", "Tiger", "Mammalia", "Forest apex predator", "EN",
+                           2026, 150.0, 2026, 0.04, 800.0);
+
+    store.deleteAllRecords();
+    assert(store.getRecordsSize() == 0);
+
 
     std::cout << "[PASS] RecordStore tests\n";
 }
@@ -279,7 +292,7 @@ static void testFileService_saveRecordToFile() {
 
         Species *loaded = store2.searchByScientificName("Chelonioidea");
         assert(loaded != nullptr);
-        assert(loaded->getCommonName() == "Sea turtle");
+        assert(loaded->getCommonName() == "sea turtle");
         assert(loaded->getDescription() == "Cousin Island, Seychelles - Marine");
         assert(loaded->getConservationStatus() == "EN");
         assert(loaded->getRecordedYear() == 1958);
@@ -353,6 +366,8 @@ int main() {
     testRecordStore_searchByScientificName();
     testRecordStore_searchByCommonName();
     testFileService_saveRecordToFile();
+    testRecordStore_deteleRecord();
+    testRecordStore_deleteAllRecords();
     testCLIController();
 
     std::cout << "\nAll tests passed.\n";

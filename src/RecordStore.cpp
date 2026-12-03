@@ -45,6 +45,18 @@ bool RecordStore::deleteRecord(int targetID) {
     return true;
 }
 
+bool RecordStore::deleteAllRecords() {
+    if (records.empty()) {
+        return true;
+    }
+
+    for (auto &pair: records) {
+        delete pair.second;
+    }
+    records.clear();
+    return true;
+}
+
 // Search by ID: O(1) average lookup using the hash map key.
 Species *RecordStore::searchByID(int speciesID) const {
     auto it = records.find(speciesID);

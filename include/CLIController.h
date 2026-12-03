@@ -43,6 +43,8 @@ private:
 
     void handleDeleteCommand(const std::string &args) const;
 
+    void handleDeleteAllCommand() const;
+
     void handleSetParamsCommand(const std::string &args) const;
 
     // Search, Display & Sort Handlers
