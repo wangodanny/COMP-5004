@@ -10,7 +10,13 @@
 
 class FileService {
 private:
-    RecordStore *store; // Pointer to active RAM database
+/**
+     * @brief Define functions for the FileService
+     * @param store Create a new instance of RecordStore in memory
+     * @param activeFilePath Save the current file path of an imported file 
+     * in case user decides to save the imported records to another file
+    */
+    RecordStore *store;
     mutable std::string activeFilePath;
 
 public:
@@ -24,7 +30,7 @@ public:
     /**
      * @brief Automatically loads data from disk when the program starts.
      * @param filename Target database file (e.g. "species_db.txt")
-     * @return true if file loaded successfully
+     * @return Boolean true if file loaded successfully
      */
     bool autoLoad(const std::string &filename) const;
 

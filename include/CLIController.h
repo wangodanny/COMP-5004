@@ -19,6 +19,12 @@
 
 class CLIController {
 private:
+    /**
+     * @brief Define functions for the CLIController
+     * @param store Create a new instance of RecordStore
+     * @param fileSvc Create a new instance of FileService
+     * @param isRunning Boolean flag to keep the program running as long as user does not enter the "quit" command
+    */
     RecordStore *store;
     FileService *fileService;
     PopulationModel model;

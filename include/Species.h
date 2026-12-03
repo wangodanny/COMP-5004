@@ -10,10 +10,23 @@
 
 class Species {
 private:
+    /**
+     * @brief Custom object that stores information about a particular animal
+     */
+
     // Shared counter used for unique ID generation.
     inline static int idCounter = 1;
 
-    // Species identification.
+    /**
+     * @brief Information about an animal.
+     * 
+     * @param scientificName Scientific name of an animal.
+     * @param commonName Common name of an animal
+     * @param taxa Taxonomy (Classification) of an animal.
+     * @param description Brief description of the animal.
+     * @param conservationStatus How endangered an animal is.
+     * @param assessmentYear The year the animal was assessed for data. Defaults to the current year if none is given.
+     */
     const int speciesId;
     std::string scientificName;
     std::string commonName;
@@ -24,7 +37,14 @@ private:
     std::string conservationStatus;
     int assessmentYear;
 
-    // Population modelling parameters.
+    /**
+     * @brief Population modelling parameters.
+     * 
+     * @param initialPop_N0 Initial population of a species
+     * @param recordedYear Year the initial population was recorded
+     * @param growthRate_r Rate the population grows per year
+     * @param carryingCapacity_K The max population capacity of a group of species
+     */
     double initialPop_N0;
     int recordedYear;
     double growthRate_r;
@@ -68,37 +88,93 @@ public:
 
     Species &operator=(const Species &) = delete;
 
-    // Identification getters.
+    /**
+     * @brief Get the ID for a particular species
+     * @return Return the ID for a particular species
+     */
     int getSpeciesId() const;
 
+    /**
+     * @brief Get the scientific name for a particular species
+     * @return Return the scientific name for a particular species
+     */
     const std::string &getScientificName() const;
 
+    /**
+     * @brief Get the common name for a particular species
+     * @return Return the common name for a particular species
+     */
     const std::string &getCommonName() const;
 
+    /**
+     * @brief Get the taxonomy for a particular species
+     * @return Return the taxonomy for a particular species
+     */
     const std::string &getTaxa() const;
 
-    // Conservation getters.
+    /**
+     * @brief Get the description for a particular species
+     * @return Return the description for a particular species
+     */
     const std::string &getDescription() const;
 
+     /**
+     * @brief Get the conservation status for a particular species
+     * @return Return the conservation status for a particular species
+     */
     const std::string &getConservationStatus() const;
 
+    /**
+     * @brief Get the assessment year for a particular species
+     * @return Return the assessment year for a particular species
+     */
     int getAssessmentYear() const;
 
-    // Population parameter getters.
+    /**
+     * @brief Get the initial population for a particular species
+     * @return Return the initial population for a particular species as a double.
+     */
     double getInitialPop() const;
 
+    /**
+     * @brief Get the initial population for a particular species
+     * @return Return the initial population for a particular species as an integer.
+     */
     int getRecordedYear() const;
 
+    /**
+     * @brief Get the initial growth rate for a particular species
+     * @return Return the initial growth raten for a particular species as a double.
+     */
     double getInitialGrowthRate() const;
 
+    /**
+     * @brief Get the carry capacity for a particular species
+     * @return Return the carry capacity for a particular species as a double.
+     */
     double getCarryCapacity() const;
 
-    //Incremental Persistence Helpers.
+    /**
+     * @brief Check if a record has been modified
+     * @return Boolean stating if a record has been modified
+     */
     bool getIsModified() const;
 
+    /**
+     * @brief Clear the isModified flag once the record has been processed
+     */
     void clearModifiedFlag();
 
-    // Update Species information
+    /**
+     * @brief Update Species information
+     * 
+     * @param newSciName New scientific name of an animal.
+     * @param newComName New common name of an animal
+     * @param newTaxa New taxonomy (Classification) of an animal.
+     * @param newDescription Updated brief description of the animal.
+     * @param newStatus Updated status on how endangered an animal is.
+     * @param newAssessmentYear Updated year the species was assessed for data. Defaults to the current year if none is given.
+     */
     void updateDetails(
         std::string newSciName,
         std::string newComName,
@@ -108,7 +184,14 @@ public:
         int newAssessmentYear
     );
 
-    // Update population parameters.
+    /**
+     * @brief Update population parameters.
+     * 
+     * @param newPopulation_N0 New population of a species.
+     * @param newRecordedYear Updated year the population was recorded.
+     * @param newGrowthRate_r Updated rate that the population grows per year.
+     * @param newCarryCapcity_k The new max population capacity of a group of species.
+     */
     void updateParameters(
         double newGrowthRate_r,
         double newCarryCapcity_k,
@@ -116,13 +199,24 @@ public:
         int newRecordedYear
     );
 
-    // Display operations.
+    /**
+     * @brief Output a particular species record to the console.
+     */
     void displaySpecies() const;
 
+    /**
+     * @brief Output a particular species parameters to the console.
+     */
     void displayParameters() const;
 
+    /**
+     * @brief Output a particular species conservation status to the console.
+     */
     void displayConservationStatus() const;
 
+    /**
+     * @brief Output a particular species taxonomy to the console.
+     */
     void displayTaxonomy() const;
 };
 
