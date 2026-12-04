@@ -43,24 +43,28 @@ public:
 
     /**
      * @brief Loads a user-specific file mid-execution, overwriting existing records.
+     * @param filename Target database file (e.g. "species_db.txt")
      * @return true if file was loaded successfully
      */
     bool manualLoad(const std::string &filename) const;
 
     /**
      * @brief Only saves records where isModified == true.
+     * @param filename Target database file (e.g. "species_db.txt")
      * @return flag if the recorded was modified
      */
     bool incrementalSave(const std::string &filename) const;
 
     /**
      * @brief Deletes all records from the database file
+     * @param filename Target database file (e.g. "species_db.txt")
      * @return true if file was cleaned successfully
      */
     bool deleteAllFromFile(const std::string &filename) const;
 
     /**
      * @brief Deletes the given record from the database file
+     * @param filename Target database file (e.g. "species_db.txt")
      * @param targetID the ID to delete
      * @return true if record was deleted successfully
      */
