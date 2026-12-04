@@ -70,10 +70,10 @@ Species::Species(
     std::string desc,
     std::string consStatus,
     int assessYear,
-    double n0,
-    int recYear,
-    double r,
-    double K
+    double initialPop_N0,
+    int recordedPopYear,
+    double growthRate_r,
+    double carryingCapacity_K
 ) : Species(
     idCounter,
     std::move(sciName),
@@ -82,10 +82,10 @@ Species::Species(
     std::move(desc),
     std::move(consStatus),
     assessYear,
-    n0,
-    recYear,
-    r,
-    K
+    initialPop_N0,
+    recordedPopYear,
+    growthRate_r,
+    carryingCapacity_K
 ) {
     // Newly created records are yet to be saved.
     isModified = true;
@@ -100,10 +100,10 @@ Species::Species(
     std::string desc,
     std::string consStatus,
     int assessYear,
-    double n0,
-    int recYear,
-    double r,
-    double K
+    double initialPopulation_N0,
+    int recordPopYear,
+    double intrinsicGrowthRate_r,
+    double carryCapacity_K
 ) : speciesId(savedId),
     scientificName(std::move(sciName)),
     commonName(std::move(comName)),
@@ -111,10 +111,10 @@ Species::Species(
     description(std::move(desc)),
     conservationStatus(std::move(consStatus)),
     assessmentYear(assessYear),
-    initialPop_N0(n0),
-    recordedYear(recYear),
-    growthRate_r(r),
-    carryingCapacity_K(K),
+    initialPop_N0(initialPopulation_N0),
+    recordedYear(recordPopYear),
+    growthRate_r(intrinsicGrowthRate_r),
+    carryingCapacity_K(carryCapacity_K),
     isModified(false) {
     // Prevent invalid IDs and overflow.
     if (savedId <= 0 || savedId == std::numeric_limits<int>::max()) {
@@ -256,28 +256,28 @@ void Species::updateDetails(
 
 void Species::updateParameters(
     const double newGrowthRate_r,
-    const double newCarryCapcity_k,
+    const double newCarryCapacity_k,
     const double newPopulation_N0,
-    const int newRecordedYear) {
+    const int newRecordedPopYear) {
     validatePopulation(
         newPopulation_N0,
         newGrowthRate_r,
-        newCarryCapcity_k,
-        newRecordedYear
+        newCarryCapacity_k,
+        newRecordedPopYear
     );
 
     // No changes needed if all values are identical.
     if (growthRate_r == newGrowthRate_r &&
-        carryingCapacity_K == newCarryCapcity_k &&
+        carryingCapacity_K == newCarryCapacity_k &&
         initialPop_N0 == newPopulation_N0 &&
-        recordedYear == newRecordedYear) {
+        recordedYear == newRecordedPopYear) {
         return;
     }
 
     growthRate_r = newGrowthRate_r;
-    carryingCapacity_K = newCarryCapcity_k;
+    carryingCapacity_K = newCarryCapacity_k;
     initialPop_N0 = newPopulation_N0;
-    recordedYear = newRecordedYear;
+    recordedYear = newRecordedPopYear;
 
     isModified = true;
 }

@@ -37040,3 +37040,4 @@ Copsychus_sechellarum,Seychelles magpie-robin,Aves,Fregate Island, Seychelles (S
 Copsychus_sechellarum,Seychelles magpie-robin,Aves,Seychelles (Seychelles) - Terrestrial [Units: Total population number],none,2026,38,1977,0,41
 Acrocephalus_sechellensis,Seychelles warbler,Aves,Cousin Island, Seychelles (Seychelles) - Terrestrial [Units: Individuals],none,2026,30,1958,0,430
 Balearica_regulorum,Grey crowned crane,Aves,South-western Uganda (Uganda) - Terrestrial [Units: Mean number of counts per route],none,2026,3.7,1985,0,10.8
+Chelonioideas,sea turtle,idk,zoey!!!,LC,2026,1,2026,2,500

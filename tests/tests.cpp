@@ -320,9 +320,19 @@ static void testCLIController() {
     std::istringstream fakeInput(
         "add Nactus_serpensiula\n"
         "Night gecko\n"
+        "Unknown\n"
+        "Cousin Island\n"
+        "EN\n"
+        "2026\n"
+        "121\n"
+        "2025\n"
+        "1\n"
+        "2000\n"
+
         "update-params Nactus_serpensiula\n"
+
         "120\n"
-        "0.15\n"
+        "2\n"
         "600\n"
         "2026\n"
         "quit\n"
@@ -342,7 +352,7 @@ static void testCLIController() {
     assert(added != nullptr);
     assert(added->getCommonName() == "Night gecko");
     assert(approxEqual(added->getInitialPop(), 120.0));
-    assert(approxEqual(added->getInitialGrowthRate(), 0.15));
+    assert(approxEqual(added->getInitialGrowthRate(), 2));
     assert(approxEqual(added->getCarryCapacity(), 600.0));
 
     std::cout << "[PASS] CLIController tests\n";

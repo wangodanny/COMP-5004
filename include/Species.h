@@ -62,10 +62,10 @@ public:
         std::string desc,
         std::string consStatus,
         int assessYear,
-        double n0,
-        int recYear,
-        double r,
-        double K
+        double initialPop_N0,
+        int recordedPopYear,
+        double growthRate_r,
+        double carryingCapacity_K
     );
 
     // Constructor for restoring an existing species from a file.
@@ -77,10 +77,10 @@ public:
         std::string desc,
         std::string consStatus,
         int assessYear,
-        double n0,
-        int recYear,
-        double r,
-        double K
+        double initialPopulation_N0,
+        int recordPopYear,
+        double intrinsicGrowthRate_r,
+        double carryCapacity_K
     );
 
     // Prevent accidental duplication of species.
@@ -188,15 +188,15 @@ public:
      * @brief Update population parameters.
      * 
      * @param newPopulation_N0 New population of a species.
-     * @param newRecordedYear Updated year the population was recorded.
+     * @param newRecordedPopYear Updated year the population was recorded.
      * @param newGrowthRate_r Updated rate that the population grows per year.
-     * @param newCarryCapcity_k The new max population capacity of a group of species.
+     * @param newCarryCapacity_k The new max population capacity of a group of species.
      */
     void updateParameters(
         double newGrowthRate_r,
-        double newCarryCapcity_k,
+        double newCarryCapacity_k,
         double newPopulation_N0,
-        int newRecordedYear
+        int newRecordedPopYear
     );
 
     /**

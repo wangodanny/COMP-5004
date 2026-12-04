@@ -112,8 +112,40 @@ void CLIController::handleAddCommand(const std::string &args) const {
     std::string common;
     std::getline(std::cin, common);
 
+    std::cout << "Enter the taxonomy: ";
+    std::string tax;
+    std::getline(std::cin, tax);
+
+    std::cout << "Enter an description: ";
+    std::string desc;
+    std::getline(std::cin, desc);
+
+    std::cout << "Enter conservation status ( Least Concern or LC, Near Threat or NT, Vulnerable or VU, Endangered or EN, Critically Endangered or CR): ";
+    std::string consStatus;
+    std::getline(std::cin, consStatus);
+
+    std::cout << "Enter the year they were assessed: ";
+    int assessYear;
+    std::cin >> assessYear;
+
+    std::cout << "Enter the initial population: ";
+    int initialPopulation;
+    std::cin >> initialPopulation;
+
+    std::cout << "Enter the year that the population was recorded: ";
+    int recordedPopYear;
+    std::cin >> recordedPopYear;
+
+    std::cout << "Enter the growth rate (must be greater than 0): ";
+    int growthRate;
+    std::cin >> growthRate;
+
+    std::cout << "Enter the carry capacity (must be greater than 0): ";
+    int carryCapacity;
+    std::cin >> carryCapacity;
+
     try {
-        auto *newSpecies = new Species(args, common, "Unknown", "None", "LC", 2026, 100, 2026, 0.0, 500);
+        auto *newSpecies = new Species(args, common, tax, desc, consStatus, assessYear, initialPopulation, recordedPopYear, growthRate, carryCapacity);
         store->addRecord(newSpecies);
         std::cout << "Successfully added with auto-generated ID: " << newSpecies->getSpeciesId() << "\n";
     } catch (const std::invalid_argument &e) {
