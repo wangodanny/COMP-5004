@@ -269,7 +269,7 @@ static void testFileService_saveRecordToFile() {
         RecordStore store1;
         FileService fs1(&store1);
 
-        auto *s1 = new Species("Chelonioidea", "Sea turtle", "Testudines",
+        auto *s1 = new Species(1,"Chelonioidea", "Sea turtle", "Testudines",
                                "Cousin Island, Seychelles - Marine", "EN",
                                2026, 30.0, 1958, 0.02, 430.0);
         store1.addRecord(s1);

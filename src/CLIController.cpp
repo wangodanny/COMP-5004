@@ -147,6 +147,7 @@ void CLIController::handleAddCommand(const std::string &args) const {
     try {
         auto *newSpecies = new Species(args, common, tax, desc, consStatus, assessYear, initialPopulation, recordedPopYear, growthRate, carryCapacity);
         store->addRecord(newSpecies);
+        fileService->autoSave("species_db.txt");
         std::cout << "Successfully added with auto-generated ID: " << newSpecies->getSpeciesId() << "\n";
     } catch (const std::invalid_argument &e) {
         std::cout << "Error: " << e.what() << "\n";
@@ -255,6 +256,7 @@ void CLIController::handleSetParamsCommand(const std::string &args) const {
         const int newRecordedYear = getValidatedInt("Enter new recorded year: ");
 
         target->updateParameters(initialGrowthRate, carryCapacity, initialPop, newRecordedYear);
+        fileService->autoSave("species_db.txt");
 
         std::cout << "Parameters updated.\n";
     } catch (const std::invalid_argument &e) {
@@ -273,17 +275,17 @@ void CLIController::handleDeleteCommand(const std::string &args) const {
         return;
     }
 
-    if (store->deleteRecord(targetID)) {
-        std::cout << "Species ID " << targetID << " safely deleted from memory.\n";
+    if (store->deleteRecord(targetID) && fileService->deleteFromFile("species_db.txt", targetID)) {
+        std::cout << "Species ID " << targetID << " safely deleted from memory and database.\n";
     } else {
-        std::cout << "Error: Species ID " << targetID << " not found.\n";
+        std::cout << "Sorry an error occurred.\n";
     }
 
     displayMainMenu();
 }
 
 void CLIController::handleDeleteAllCommand() const {
-    if (store->deleteAllRecords()) {
+    if (store->deleteAllRecords() && fileService->deleteAllFromFile("species_db.txt")) {
         std::cout << "All records deleted.\n";
     } else {
         std::cout << "Error, please try again\n";

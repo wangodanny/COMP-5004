@@ -51,6 +51,11 @@ public:
      * Uses file offsets to avoid rewriting the entire document.
      */
     bool incrementalSave(const std::string &filename) const;
+
+    bool deleteAllFromFile(const std::string &filename) const;
+
+    bool deleteFromFile(const std::string &filename, int targetID);
+
 };
 
 
