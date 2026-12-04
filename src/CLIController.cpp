@@ -21,6 +21,9 @@ void CLIController::displayMainMenu() {
     std::cout << "   predict <scientific_name>          - Predict future population\n";
     std::cout << "   search <scientific_name>           - Find a specific record\n";
     std::cout << "   display all                        - Show all stored records\n";
+    std::cout << "   display param                      - Show all stored parameters in records\n";
+    std::cout << "   display status                     - Show all stored conservation status in records\n";
+    std::cout << "   display taxonomy                   - Show all stored taxonomy in records\n";
     std::cout << "   save <filename>                    - Trigger incremental save\n";
     std::cout << "   load <filename>                    - Load records from file\n";
     std::cout << "   help                               - Get help on how to use the program\n";
@@ -90,6 +93,9 @@ void CLIController::displayHelp() const {
     std::cout << "   predict <scientific_name>   - Predict future population\n";
     std::cout << "   search <scientific_name>    - Find a specific record\n";
     std::cout << "   display all                 - Show all stored records\n";
+    std::cout << "   display param               - Show all stored parameters in records\n";
+    std::cout << "   display status              - Show all stored conservation status in records\n";
+    std::cout << "   display taxonomy            - Show all stored taxonomy in records\n";
     std::cout << "   save <filename>             - Trigger incremental save\n";
     std::cout << "   load <filename>             - Load records from file\n";
     std::cout << "   quit                        - Exit and auto-save\n";
@@ -126,6 +132,45 @@ void CLIController::handleDisplayCommand(const std::string &args) const {
         for (auto &pair: records) {
             if (pair.second != nullptr) {
                 pair.second->displaySpecies();
+            }
+        }
+    }
+
+    if (args == "param") {
+        auto records = store->getRecords();
+        if (records.empty()) {
+            std::cout << "The database is empty.\n";
+            return;
+        }
+        for (auto &pair: records) {
+            if (pair.second != nullptr) {
+                pair.second->displayParameters();
+            }
+        }
+    }
+
+    if (args == "status") {
+        auto records = store->getRecords();
+        if (records.empty()) {
+            std::cout << "The database is empty.\n";
+            return;
+        }
+        for (auto &pair: records) {
+            if (pair.second != nullptr) {
+                pair.second->displayConservationStatus();
+            }
+        }
+    }
+
+    if (args == "taxonomy") {
+        auto records = store->getRecords();
+        if (records.empty()) {
+            std::cout << "The database is empty.\n";
+            return;
+        }
+        for (auto &pair: records) {
+            if (pair.second != nullptr) {
+                pair.second->displayTaxonomy();
             }
         }
     }
