@@ -5,7 +5,6 @@
 #include "../include/CLIController.h"
 
 int main() {
-    std::cout << "=========\n";
     std::cout << " Ecology and Population Dynamics\n";
     std::cout << "=========\n";
 

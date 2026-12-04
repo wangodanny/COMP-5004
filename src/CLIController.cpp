@@ -227,7 +227,7 @@ void CLIController::handlePredictCommand(const std::string &args) const {
         double prediction = model.predict(s->getInitialPop(), s->getInitialGrowthRate(), s->getCarryCapacity(), years);
         std::cout << "\n--- Population Prediction (" << model.getModelName() << ") ---\n";
         std::cout << "Species: " << s->getScientificName() << "\n";
-        std::cout << "Initial (N0): " << s->getInitialPop() << " | r: " << s->getInitialGrowthRate() << " | K: " << s->getCarryCapacity() << "\n";
+        std::cout << "Initial Population (N0): " << s->getInitialPop() << " | r: " << s->getInitialGrowthRate() << " | K: " << s->getCarryCapacity() << "\n";
         std::cout << "Elapsed Years: " << years << "\n";
         std::cout << "Projected Population: " << prediction << "\n";
         std::cout << "--------------------------------------------------------\n";
