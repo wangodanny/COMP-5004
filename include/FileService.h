@@ -43,17 +43,27 @@ public:
 
     /**
      * @brief Loads a user-specific file mid-execution, overwriting existing records.
+     * @return true if file was loaded successfully
      */
     bool manualLoad(const std::string &filename) const;
 
     /**
      * @brief Only saves records where isModified == true.
-     * Uses file offsets to avoid rewriting the entire document.
+     * @return flag if the recorded was modified
      */
     bool incrementalSave(const std::string &filename) const;
 
+    /**
+     * @brief Deletes all records from the database file
+     * @return true if file was cleaned successfully
+     */
     bool deleteAllFromFile(const std::string &filename) const;
 
+    /**
+     * @brief Deletes the given record from the database file
+     * @param targetID the ID to delete
+     * @return true if record was deleted successfully
+     */
     bool deleteFromFile(const std::string &filename, int targetID);
 
 };
