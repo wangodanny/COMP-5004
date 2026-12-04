@@ -6,7 +6,7 @@
 #define CODE_TESTS_H
 
 
-class tests {
+class Tests {
 };
 
 

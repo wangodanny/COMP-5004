@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "../include/tests.h"
+#include "../include/Tests.h"
 #include "../include/CLIController.h"
 #include "../include/FileService.h"
 #include "../include/PopulationModel.h"
