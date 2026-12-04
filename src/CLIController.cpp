@@ -16,7 +16,7 @@ void CLIController::displayMainMenu() {
     std::cout << "Commands:\n";
     std::cout << "   add <scientific_name>              - Add a new species record\n";
     std::cout << "   delete <id>                        - Delete a species record\n";
-    std::cout << "   delete-all                         - Delete all records\n";
+    std::cout << "   delete-all                         - Delete all records from the database\n";
     std::cout << "   update-params <scientific_name>    - Update a biological parameters for a species\n";
     std::cout << "   predict <scientific_name>          - Predict future population\n";
     std::cout << "   search <scientific_name>           - Find a specific record\n";
@@ -88,7 +88,7 @@ void CLIController::displayHelp() const {
     std::cout << "There are multiple commands you can run such as:\n";
     std::cout << "   add <scientific_name>       - Add a new species record\n";
     std::cout << "   delete <id>                 - Delete a species record\n";
-    std::cout << "   delete-all                  - Delete all records\n";
+    std::cout << "   delete-all                  - Delete all records from the database\n";
     std::cout << "   update-params <scientific_name> - Update a biological parameters for a species\n";
     std::cout << "   predict <scientific_name>   - Predict future population\n";
     std::cout << "   search <scientific_name>    - Find a specific record\n";

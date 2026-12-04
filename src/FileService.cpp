@@ -123,18 +123,6 @@ bool FileService::incrementalSave(const std::string &filename) const {
     bool fileExists = std::filesystem::exists(path);
     bool isEmpty = !fileExists || std::filesystem::file_size(path) == 0;
 
-    // Check if an existing non-empty file lacks a trailing newline
-    bool needsLeadingNewline = false;
-    if (!isEmpty) {
-        std::ifstream checkFile(path, std::ios::binary);
-        if (checkFile.is_open()) {
-            checkFile.seekg(-1, std::ios::end);
-            char lastChar = '\0';
-            if (checkFile.get(lastChar) && lastChar != '\n' && lastChar != '\r') {
-                needsLeadingNewline = true;
-            }
-        }
-    }
 
     std::ofstream file(path, std::ios::app);
     if (!file.is_open()) {
@@ -144,9 +132,8 @@ bool FileService::incrementalSave(const std::string &filename) const {
 
     if (isEmpty) {
         file << "ScientificName,CommonName,Taxa,Description,ConStatus,AssessYear,N0,RecYear,r,K\n";
-    } else if (needsLeadingNewline) {
-        file << "\n";
     }
+
     // Set to the value in the hashmap
 
     const auto &records = store->getRecords();
