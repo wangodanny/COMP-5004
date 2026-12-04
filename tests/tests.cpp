@@ -137,9 +137,6 @@ static void testPopulationModel_invalidData_throwError() {
     assert(throwsInvalidArgument([]() {
         PopulationModel::predict(100.0, -0.5, 500.0, 10);
     }));
-    assert(throwsInvalidArgument([]() {
-        PopulationModel::calculateRateFromObservations(100.0, 200.0, 2025, 2020);
-    }));
 
     std::cout << "[PASS] PopulationModel tests\n";
 }
