@@ -39,14 +39,14 @@ namespace {
 
 static void testSpecies_addRecord_happyPath() {
     // Auto-generated ID constructor marks record as modified
-    Species s1("Nactus_serpensiula", "Night gecko", "Reptilia", "Endemic gecko", "VU",
+    Species s1("Eretmochelys imbricata", "Hawksbill Sea Turtle", "Marine", "sea turtle that is loved by Zoey!!!", "VU",
                2026, 100.0, 2026, 0.1, 500.0);
 
     assert(s1.getSpeciesId() >= 1);
-    assert(s1.getScientificName() == "Nactus_serpensiula");
-    assert(s1.getCommonName() == "Night gecko");
-    assert(s1.getTaxa() == "Reptilia");
-    assert(s1.getDescription() == "Endemic gecko");
+    assert(s1.getScientificName() == "Eretmochelys imbricata");
+    assert(s1.getCommonName() == "Hawksbill Sea Turtle");
+    assert(s1.getTaxa() == "Marine");
+    assert(s1.getDescription() == "sea turtle that is loved by Zoey!!!");
     assert(s1.getConservationStatus() == "VU");
     assert(s1.getAssessmentYear() == 2026);
     assert(approxEqual(s1.getInitialPop(), 100.0));
